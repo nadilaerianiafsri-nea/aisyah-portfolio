@@ -7,14 +7,14 @@
 @media(max-width:365px){.shell{width:calc(100% - 28px)}.masthead h1{font-size:14.8vw}.name-script{font-size:27px}.portrait-caption{font-size:6px}.hero-foot>span{max-width:170px}.hero-foot a{font-size:7px}.poster-right{padding:21px 16px}.hero-actions{gap:12px}.button{padding:10px 12px;gap:8px}.contact-details strong{font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.will-reveal{opacity:1;transform:none}}
 
-/* Profile rotation: 5 seconds fully visible + 0.8 seconds crossfade per photo. */
+/* Profile rotation: 2.5 seconds fully visible + 2 seconds crossfade per photo. */
 .portrait-print .portrait-photo{position:absolute;inset:0;opacity:0;pointer-events:none}
 .portrait-print .portrait-first.is-ready,.portrait-print .portrait-second.is-ready.is-only-photo{opacity:1}
 .portrait-print .portrait-second.is-ready{z-index:1}
-.portrait-print.is-rotating .portrait-second.is-ready{animation:portrait-crossfade 11.6s ease-in-out infinite;will-change:opacity}
+.portrait-print.is-rotating .portrait-second.is-ready{animation:portrait-crossfade 9s ease-in-out infinite;will-change:opacity}
 .portrait-print.is-paused .portrait-second.is-ready{animation-play-state:paused}
 @media(hover:hover){.portrait-print:hover .portrait-second.is-ready{animation-play-state:paused}}
-@keyframes portrait-crossfade{0%,43.1034482759%{opacity:0}50%,93.1034482759%{opacity:1}100%{opacity:0}}
+@keyframes portrait-crossfade{0%,27.777777778%{opacity:0}50%,77.777777778%{opacity:1}100%{opacity:0}}
 .portrait-controls{display:flex;justify-content:flex-end;align-items:center;min-height:28px}
 .portrait-toggle{border:0;background:transparent;color:var(--ink);font:700 10px/1.4 'DM Sans',Arial,sans-serif;cursor:pointer;padding:4px 0;min-height:28px;transition:color .23s ease;text-underline-offset:3px}
 .portrait-toggle:hover,.portrait-toggle:focus-visible{color:var(--rose);text-decoration:underline}
@@ -31,3 +31,36 @@
 .journey-organization.will-reveal{transition-duration:.45s;transition-delay:.20s}
 @media(max-width:760px){.portrait-toggle{min-height:34px}.portrait-controls{min-height:34px}.interest:nth-child(2).will-reveal,.strength-row:nth-child(2).will-reveal,.journey-column.education.will-reveal{transition-delay:.06s}.interest:nth-child(3).will-reveal,.strength-row:nth-child(3).will-reveal,.journey-organization.will-reveal{transition-delay:.12s}.strength-row:nth-child(4).will-reveal{transition-delay:.18s}}
 @media(prefers-reduced-motion:reduce){.portrait-print.is-rotating .portrait-second.is-ready{animation:none!important;opacity:0}.portrait-print.is-rotating .portrait-second.is-ready.is-only-photo{opacity:1}}
+
+/* Language controls and contact link: reuse existing type, palette and hover. */
+.header-actions{display:flex;align-items:center;gap:12px;flex:none}
+.header-cta{white-space:nowrap}
+.language-switch{display:inline-flex;align-items:center;border:1px solid var(--line);flex:none}
+.language-switch button{border:0;background:transparent;color:var(--ink);font:700 11px/1.2 'DM Sans',Arial,sans-serif;min-width:34px;min-height:34px;padding:7px;cursor:pointer;transition:background .2s,color .2s}
+.language-switch button+button{border-left:1px solid var(--line)}
+.language-switch button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.language-switch button:hover{background:var(--blush);color:var(--rose)}
+.language-switch button[aria-pressed="true"]:hover{background:var(--deep);color:var(--paper)}
+.menu-button:hover{color:var(--rose)}
+.contact-details .linkedin-link{padding-left:36px}
+html[lang="id"] .masthead h1{font-size:clamp(32px,12vw,166px)}
+html[lang="id"] .strength-intro h2{font-size:clamp(32px,4.2vw,58px)}
+/* Longer translated navigation needs the same existing mobile menu earlier. */
+@media(max-width:1050px){
+  .header-cta{display:none}
+  .menu-button{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;transition:color .2s}
+  .site-nav{display:none;position:absolute;inset:83px 0 auto;background:var(--paper);padding:10px 32px 20px;border-bottom:1px solid var(--ink);z-index:10;box-shadow:0 8px 18px #24463615}
+  .site-nav.is-open{display:flex;flex-direction:column;gap:0;align-items:stretch}
+  .site-nav a{padding:14px 0;border-bottom:1px solid var(--line)}
+  .site-nav a::after{display:none}
+}
+@media(max-width:760px){
+  .header-actions{gap:8px}
+  .site-nav{top:66px;padding:10px 18px 20px}
+  .language-switch button{min-width:34px;min-height:36px}
+  html[lang="id"] .masthead h1{font-size:clamp(32px,13.2vw,98px)}
+  html[lang="id"] .hero-foot{flex-wrap:wrap}
+  html[lang="id"] .hero-foot>span{max-width:none;min-width:0}
+  html[lang="id"] .hero-foot a{white-space:normal}
+}
+@media(max-width:365px){.wordmark small{display:none}.header-actions{gap:6px}.language-switch button{min-width:30px;padding:5px}}
