@@ -6,6 +6,7 @@ const profile = {
   email: 'aisyahira1204@gmail.com',
   instagram: 'ichelical_',
   photo: '/images/profile.jpeg',
+  secondPhoto: '/images/Profile02.jpeg',
 };
 const nav = [['about','About'],['focus','Career focus'],['journey','Journey'],['contact','Contact']];
 const interests = [
@@ -35,17 +36,61 @@ function Icon({name, size=22, ...props}) {
 }
 function Spark({className=''}) {return <svg className={'spark '+className} viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0Q20 20 40 20Q20 20 20 40Q20 20 0 20Q20 20 20 0Z" fill="currentColor"/></svg>}
 function Flower({className=''}) {return <svg className={'flower '+className} viewBox="0 0 100 100" fill="none" aria-hidden="true"><g stroke="currentColor" strokeWidth="1.4">{Array.from({length:8},(_,i)=><ellipse key={i} cx="50" cy="26" rx="10" ry="22" transform={`rotate(${45*i} 50 50)`}/>)}<circle cx="50" cy="50" r="7"/></g></svg>}
-function Label({number, children}) {return <div className="section-label"><span>{number}</span><span className="label-rule"/>{children}</div>}
 class Portrait extends React.Component {
-  state = {failed:false};
-  render(){ return <div className="portrait-area">
-    <div className="portrait-print">
-      {this.state.failed ? <div className="photo-fallback"><span>AAH</span><small>Add profile.jpeg to public/images</small></div> : <img src={profile.photo} alt="Portrait of Aisyah Al Humaira" onError={()=>this.setState({failed:true})} fetchPriority="high"/>}
-    </div>
-    <div className="portrait-caption"><span>FIG. 01</span><span>AISYAH / PERSONAL PORTRAIT</span></div>
-    <Flower className="portrait-flower"/>
-    <svg className="portrait-orbit" viewBox="0 0 156 108" fill="none" aria-hidden="true"><path d="M9 75C40 13 118 4 140 40s-54 65-90 51c-21-9-10-27 15-27 33 0 54 28 63 34" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><path d="m115 97 14 1-1-13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
-  </div>; }
+  state = {
+    first: 'loading', second: 'loading', paused: false,
+    hidden: false, reducedMotion: false,
+  };
+  firstImage = null;
+  secondImage = null;
+  setFirstRef = image => {this.firstImage = image;};
+  setSecondRef = image => {this.secondImage = image;};
+  updateVisibility = () => this.setState({hidden: document.hidden});
+  updateMotion = () => this.setState({reducedMotion: this.motionQuery.matches});
+  setImageStatus = (key, status) => this.setState(state =>
+    state[key] === status ? null : {[key]:status}
+  );
+  componentDidMount(){
+    this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.updateMotion();
+    this.updateVisibility();
+    document.addEventListener('visibilitychange', this.updateVisibility);
+    if(this.motionQuery.addEventListener) this.motionQuery.addEventListener('change', this.updateMotion);
+    else this.motionQuery.addListener(this.updateMotion);
+    // Cached images may be complete before the load event is handled.
+    for(const [key, image] of [['first',this.firstImage],['second',this.secondImage]]){
+      if(image?.complete) this.setImageStatus(key, image.naturalWidth ? 'ready' : 'failed');
+    }
+  }
+  componentWillUnmount(){
+    document.removeEventListener('visibilitychange', this.updateVisibility);
+    if(this.motionQuery?.removeEventListener) this.motionQuery.removeEventListener('change', this.updateMotion);
+    else this.motionQuery?.removeListener(this.updateMotion);
+  }
+  render(){
+    const {first,second,paused,hidden,reducedMotion} = this.state;
+    const ready = first === 'ready' && second === 'ready';
+    const rotating = ready && !reducedMotion;
+    const stopped = paused || hidden;
+    const failed = first === 'failed' && second === 'failed';
+    return <div className="portrait-area">
+      <div className={'portrait-print'+(rotating?' is-rotating':'')+(stopped?' is-paused':'')}
+        role="img" aria-label="Portrait of Aisyah Al Humaira / Foto profil Aisyah Al Humaira">
+        {first !== 'failed' && <img ref={this.setFirstRef} className={'portrait-photo portrait-first'+(first==='ready'?' is-ready':'')}
+          src={profile.photo} alt="" fetchPriority="high" onLoad={()=>this.setImageStatus('first','ready')} onError={()=>this.setImageStatus('first','failed')}/>}
+        {second !== 'failed' && <img ref={this.setSecondRef} className={'portrait-photo portrait-second'+(second==='ready'?' is-ready':'')+(first!=='ready'?' is-only-photo':'')}
+          src={profile.secondPhoto} alt="" loading="eager" onLoad={()=>this.setImageStatus('second','ready')} onError={()=>this.setImageStatus('second','failed')}/>}
+        {failed && <div className="photo-fallback"><span>AAH</span><small>Photos unavailable<br/><span lang="id">Foto tidak tersedia</span></small></div>}
+      </div>
+      <div className="portrait-caption"><span>FIG. 01</span><span>AISYAH / PERSONAL PORTRAIT</span></div>
+      <div className="portrait-controls">{rotating && <button type="button" className="portrait-toggle"
+        onClick={()=>this.setState(state=>({paused:!state.paused}))}>
+        {paused ? <>Resume <span lang="id">/ Lanjutkan</span></> : <>Pause <span lang="id">/ Jeda</span></>}
+      </button>}</div>
+      <Flower className="portrait-flower"/>
+      <svg className="portrait-orbit" viewBox="0 0 156 108" fill="none" aria-hidden="true"><path d="M9 75C40 13 118 4 140 40s-54 65-90 51c-21-9-10-27 15-27 33 0 54 28 63 34" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><path d="m115 97 14 1-1-13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+    </div>;
+  }
 }
 export default class App extends React.Component {
   state = {menuOpen:false};
@@ -73,7 +118,7 @@ export default class App extends React.Component {
     </header>
     <main id="main">
       <section className="hero shell" aria-labelledby="hero-title">
-        <div className="masthead-meta"><span>PERSONAL PORTFOLIO / 2026</span><span className="masthead-rule"/><span>PEKANBARU, ID</span><Spark/></div>
+
         <div className="masthead"><h1 id="hero-title"><span className="visually-hidden">Aisyah Al Humaira — </span>PORTFOLIO<span className="title-dot">.</span></h1><span className="name-script" aria-hidden="true">Aisyah Al Humaira</span><Spark className="mast-spark"/></div>
         <div className="hero-poster">
           <div className="poster-left"><Portrait/></div>
@@ -91,32 +136,32 @@ export default class App extends React.Component {
       </section>
       <section id="about" className="about-band" aria-labelledby="about-title">
         <div className="shell about-layout" data-reveal>
-          <div><Label number="01">ABOUT ME</Label><h2 id="about-title">A little about<br/><em>my story.</em></h2></div>
+          <div><h2 id="about-title">A little about<br/><em>my story.</em></h2></div>
           <div className="about-text"><p>I am Aisyah, an English Literature student with a focus on translation at Universitas Terbuka and a kindergarten teacher in Pekanbaru.</p><p>My teaching experience involves explaining ideas, supporting children's learning and helping with classroom administration. I am now interested in applying that foundation to a new career in marketing and communication.</p></div>
           <div className="about-aside"><Flower/><span>From education<br/>to a new direction.</span><small>ALWAYS LEARNING</small></div>
         </div>
       </section>
       <section id="focus" className="focus-section shell section-space" aria-labelledby="focus-title">
-        <div className="section-intro" data-reveal><div><Label number="02">CAREER DIRECTION</Label><h2 id="focus-title">What I'm <em>exploring.</em></h2></div><p>Areas of marketing that interest me as I begin developing my skills in a new field.</p></div>
-        <div className="interest-strip" data-reveal>{interests.map(item=><article className="interest" key={item.number}><div className="interest-top"><span>{item.number} / INTEREST</span><Icon name={item.icon} size={35}/></div><h3>{item.title}</h3><span className="interest-subtitle">{item.subtitle}</span><p>{item.description}</p></article>)}</div>
+        <div className="section-intro" data-reveal><div><h2 id="focus-title">What I'm <em>exploring.</em></h2></div><p>Areas of marketing that interest me as I begin developing my skills in a new field.</p></div>
+        <div className="interest-strip">{interests.map(item=><article className="interest" key={item.number} data-reveal><div className="interest-top"><span>{item.number} / INTEREST</span><Icon name={item.icon} size={35}/></div><h3>{item.title}</h3><span className="interest-subtitle">{item.subtitle}</span><p>{item.description}</p></article>)}</div>
         <p className="focus-note"><Spark/> A learning direction for my next professional chapter.</p>
       </section>
       <section className="strength-band" id="strengths" aria-labelledby="strength-title">
-        <div className="shell strength-layout" data-reveal>
-          <div className="strength-intro"><Label number="03">TRANSFERABLE STRENGTHS</Label><h2 id="strength-title">What I<br/><em>bring.</em></h2><p>Experience from education and language studies that I can build on in a new professional environment.</p><Flower className="strength-flower"/></div>
-          <div className="strength-list">{strengths.map(([n,title,description])=><article className="strength-row" key={n}><span className="strength-n">{n}</span><h3>{title}</h3><p>{description}</p></article>)}</div>
+        <div className="shell strength-layout">
+          <div className="strength-intro" data-reveal><h2 id="strength-title">What I<br/><em>bring.</em></h2><p>Experience from education and language studies that I can build on in a new professional environment.</p><Flower className="strength-flower"/></div>
+          <div className="strength-list">{strengths.map(([n,title,description])=><article className="strength-row" key={n} data-reveal><span className="strength-n">{n}</span><h3>{title}</h3><p>{description}</p></article>)}</div>
         </div>
       </section>
       <section id="journey" className="journey shell section-space" aria-labelledby="journey-title">
-        <div className="section-intro" data-reveal><div><Label number="04">EXPERIENCE & EDUCATION</Label><h2 id="journey-title">The journey <em>so far.</em></h2></div><p>My actual background, experiences and ongoing studies.</p></div>
-        <div className="journey-spread" data-reveal>
-          <article className="journey-column experience"><span className="journey-kicker">WORK EXPERIENCE</span><div className="date">2025 — PRESENT</div><h3>Kindergarten Teacher</h3><p className="institution">TK Al Fursan</p><ul><li>Teach foundational reading and writing activities.</li><li>Support children's daily needs, supervision and classroom activities.</li><li>Assist with administration and maintain a comfortable learning environment.</li></ul></article>
-          <article className="journey-column education"><span className="journey-kicker">ACADEMIC JOURNEY</span><div className="date">2024 — PRESENT</div><h3>English Literature</h3><p className="institution">Universitas Terbuka</p><p>Field of study: translation.</p><p>Currently pursuing my studies while working as a teacher.</p><span className="study-note">Degree in progress</span></article>
-          <article className="journey-organization"><span className="journey-kicker">ORGANIZATIONAL EXPERIENCE</span><div><h3>Student Council (OSIS)</h3><p>Health division</p></div><Spark/></article>
+        <div className="section-intro" data-reveal><div><h2 id="journey-title">The journey <em>so far.</em></h2></div><p>My actual background, experiences and ongoing studies.</p></div>
+        <div className="journey-spread">
+          <article className="journey-column experience" data-reveal><span className="journey-kicker">WORK EXPERIENCE</span><div className="date">2025 — PRESENT</div><h3>Kindergarten Teacher</h3><p className="institution">TK Al Fursan</p><ul><li>Teach foundational reading and writing activities.</li><li>Support children's daily needs, supervision and classroom activities.</li><li>Assist with administration and maintain a comfortable learning environment.</li></ul></article>
+          <article className="journey-column education" data-reveal><span className="journey-kicker">ACADEMIC JOURNEY</span><div className="date">2024 — PRESENT</div><h3>English Literature</h3><p className="institution">Universitas Terbuka</p><p>Field of study: translation.</p><p>Currently pursuing my studies while working as a teacher.</p><span className="study-note">Degree in progress</span></article>
+          <article className="journey-organization" data-reveal><span className="journey-kicker">ORGANIZATIONAL EXPERIENCE</span><div><h3>Student Council (OSIS)</h3><p>Health division</p></div><Spark/></article>
         </div>
       </section>
       <section id="contact" className="contact-band" aria-labelledby="contact-title">
-        <div className="shell contact-layout" data-reveal><div className="contact-main"><Label number="05">LET'S CONNECT</Label><h2 id="contact-title">Open to a<br/><em>new chapter.</em><Spark/></h2><p>Interested in entry-level opportunities in marketing and communication.</p><a className="button button-light" href={'mailto:'+profile.email}>Send me an email <Icon name="diagonal" size={18}/></a></div><div className="contact-details"><a href={'mailto:'+profile.email}><Icon name="mail"/><span><small>EMAIL</small><strong>{profile.email}</strong></span><Icon name="diagonal" size={16}/></a><a href={'https://www.instagram.com/'+profile.instagram+'/'} target="_blank" rel="noopener noreferrer"><Icon name="instagram"/><span><small>INSTAGRAM</small><strong>@{profile.instagram}</strong></span><Icon name="diagonal" size={16}/></a><div><Icon name="pin"/><span><small>LOCATION</small><strong>{profile.location}</strong></span></div></div><Flower className="contact-flower"/></div>
+        <div className="shell contact-layout" data-reveal><div className="contact-main"><h2 id="contact-title">Open to a<br/><em>new chapter.</em><Spark/></h2><p>Interested in entry-level opportunities in marketing and communication.</p><a className="button button-light" href={'mailto:'+profile.email}>Send me an email <Icon name="diagonal" size={18}/></a></div><div className="contact-details"><a href={'mailto:'+profile.email}><Icon name="mail"/><span><small>EMAIL</small><strong>{profile.email}</strong></span><Icon name="diagonal" size={16}/></a><a href={'https://www.instagram.com/'+profile.instagram+'/'} target="_blank" rel="noopener noreferrer"><Icon name="instagram"/><span><small>INSTAGRAM</small><strong>@{profile.instagram}</strong></span><Icon name="diagonal" size={16}/></a><div><Icon name="pin"/><span><small>LOCATION</small><strong>{profile.location}</strong></span></div></div><Flower className="contact-flower"/></div>
       </section>
     </main>
     <footer className="site-footer"><div className="shell footer-inner"><a className="footer-name" href="#top">aisyah<span>.</span></a><span>© {new Date().getFullYear()} Aisyah Al Humaira</span><a href="#top" className="back-top">BACK TO TOP <Icon name="up" size={15}/></a></div></footer>
